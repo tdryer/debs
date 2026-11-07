@@ -14,22 +14,12 @@ build:
     # Stop on Ctrl-C or SIGTERM instead of treating them as a failed package
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    packages=(
-        codex
-        copilot
-        diff2html
-        fence
-        fzf
-        ghostty
-        iron-proxy
-        just
-        kitty
-        kitty-gtk
-        mdserve
-        neovim
-        typos
-        uv
-    )
+    # Every build-<name> recipe builds a package
+    mapfile -t packages < <(just --summary | tr ' ' '\n' | sed -n 's/^build-//p')
+    if [ ${#packages[@]} -eq 0 ]; then
+        echo 'No build recipes found' >&2
+        exit 1
+    fi
     failed=()
     for package in "${packages[@]}"; do
         just output_dir="{{ output_dir }}" force="{{ force }}" "build-$package" || failed+=("$package")

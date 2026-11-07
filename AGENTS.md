@@ -10,7 +10,7 @@ is the working guide for packaging tasks.
   upstream version with `gh` and passes it to `_build`, which copies
   `packages/<name>/` to a temporary directory, writes `debian/changelog` and
   runs `dpkg-buildpackage` with the version in `PKG_VERSION`. The `build`
-  recipe lists every package.
+  recipe runs every `build-<name>` recipe.
 - `packages/<name>/debian/`: each package's hand-written `control` and
   `rules`, which download the upstream release and install it.
 - `playbook.yaml`: sets up the nightly build and installs build dependencies.
@@ -45,9 +45,8 @@ Always pass `output_dir=` with a scratch directory, such as one from
    `curl -sL <url> | tar tz` (`tar tJ` for `.tar.xz`).
 4. Install everything a Debian user would expect that upstream ships:
    binaries, man pages, shell completions, desktop files and icons.
-5. Copy the `debian/` directory of a similar package and add the package to
-   the list in the `build` recipe. Build it into a scratch directory and list
-   the result with `dpkg-deb -c`.
+5. Copy the `debian/` directory of a similar package. Build it into a scratch
+   directory and list the result with `dpkg-deb -c`.
 
 Things that are easy to get wrong:
 
