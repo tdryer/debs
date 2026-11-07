@@ -8,7 +8,22 @@ default:
     just --list
 
 # Build all Debian packages
-build: build-codex build-copilot build-diff2html build-fence build-fzf build-ghostty build-iron-proxy build-just build-kitty build-kitty-gtk build-mdserve build-neovim build-opencode build-typos build-uv build-nono-cli
+build: \
+    build-codex \
+    build-copilot \
+    build-diff2html \
+    build-fence \
+    build-fzf \
+    build-ghostty \
+    build-iron-proxy \
+    build-just \
+    build-kitty \
+    build-kitty-gtk \
+    build-mdserve \
+    build-neovim \
+    build-typos \
+    build-uv \
+    build-nono-cli
 
 # Build and install one or more Debian packages
 install +packages:
@@ -118,9 +133,6 @@ build-ghostty: (_build "ghostty" `gh release list --repo mkasberg/ghostty-ubuntu
 
 # Build fence Debian package
 build-fence: (_build "fence" `gh release list --repo fencesandbox/fence --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
-
-# Build opencode Debian package
-build-opencode: (_build "opencode" `gh release list --repo anomalyco/opencode --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
 # Build iron-proxy Debian package
 build-iron-proxy: (_build "iron-proxy" `gh release list --repo paradigmxyz/iron-proxy --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
