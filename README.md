@@ -19,3 +19,15 @@ Or, trigger a build manually:
 Or, build and install one or more packages (invokes `sudo`):
 
     just install <packagename>
+
+## Builds
+
+A package is built when there's a new upstream version, or when its files in
+`packages/<packagename>/` change, in which case it's built with the next
+Debian revision. To rebuild a package that hasn't changed, also with the next
+Debian revision:
+
+    just force=true build-<packagename>
+
+Pruning keeps the newest revision of the three newest upstream versions of
+each package.

@@ -62,24 +62,39 @@ install +packages:
 _build pkg version source="upstream release binaries":
     #!/usr/bin/env bash
     set -eu
-    if [ "{{ force }}" != "true" ] && [ -f "{{ output_dir }}/{{ pkg }}_{{ version }}-1_amd64.deb" ]; then
-        echo "{{ pkg }} {{ version }} already built, skipping."
+    shopt -s nullglob
+    # Record a hash of the Debian source files in the package's
+    # Debs-Source-Hash field, so changes to them are rebuilt with the next
+    # Debian revision
+    hash=$(cd "{{ pkg_dir }}/{{ pkg }}" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+    revision=0 newest=""
+    for deb in "{{ output_dir }}/{{ pkg }}_{{ version }}"-*_amd64.deb; do
+        built=$(dpkg-deb --field "$deb" Version)
+        if [ "${built%-*}" = "{{ version }}" ] && [ "${built##*-}" -gt "$revision" ]; then
+            revision=${built##*-} newest=$deb
+        fi
+    done
+    if [ "{{ force }}" != "true" ] && [ -n "$newest" ] && [ "$(dpkg-deb --field "$newest" Debs-Source-Hash)" = "$hash" ]; then
+        echo "{{ pkg }} {{ version }}-$revision already built, skipping."
         exit 0
     fi
+    revision=$((revision + 1))
+    deb="{{ pkg }}_{{ version }}-${revision}_amd64.deb"
     build_dir=$(mktemp -d -t "debs.{{ pkg }}.XXXXXXXXXX")
     tmp=""
     trap 'rm -f -- "$tmp"; rm -rf -- "$build_dir"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
     cp -a "{{ pkg_dir }}/{{ pkg }}" "$build_dir/{{ pkg }}"
-    printf '{{ pkg }} ({{ version }}-1) unstable; urgency=medium\n\n  * Package {{ pkg }} {{ version }} from {{ source }}.\n\n -- Local Builder <builder@localhost>  %s\n' \
-        "$(date -R)" > "$build_dir/{{ pkg }}/debian/changelog"
+    sed -i "/^Package:/a XB-Debs-Source-Hash: $hash" "$build_dir/{{ pkg }}/debian/control"
+    printf '{{ pkg }} ({{ version }}-%s) unstable; urgency=medium\n\n  * Package {{ pkg }} {{ version }} from {{ source }}.\n\n -- Local Builder <builder@localhost>  %s\n' \
+        "$revision" "$(date -R)" > "$build_dir/{{ pkg }}/debian/changelog"
     (cd "$build_dir/{{ pkg }}" && PKG_VERSION={{ version }} dpkg-buildpackage -us -uc -b --post-clean)
     mkdir -p "{{ output_dir }}"
-    tmp=$(mktemp "{{ output_dir }}/.{{ pkg }}_{{ version }}-1_amd64.deb.XXXXXX")
-    install -m 0644 "$build_dir/{{ pkg }}_{{ version }}-1_amd64.deb" "$tmp"
+    tmp=$(mktemp "{{ output_dir }}/.$deb.XXXXXX")
+    install -m 0644 "$build_dir/$deb" "$tmp"
     dpkg-deb --contents "$tmp" >/dev/null
-    mv -- "$tmp" "{{ output_dir }}/{{ pkg }}_{{ version }}-1_amd64.deb"
+    mv -- "$tmp" "{{ output_dir }}/$deb"
 
 # Generic recipe to download a pre-built upstream deb as-is
 _download_deb pkg version url_template:
@@ -155,7 +170,7 @@ build-iron-proxy: (_build "iron-proxy" `gh release list --repo paradigmxyz/iron-
 # Build nono-cli Debian package
 build-nono-cli: (_download_deb "nono-cli" `gh release list --repo nolabs-ai/nono --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'` "https://github.com/nolabs-ai/nono/releases/download/v{{version}}/nono-cli_{{version}}_amd64.deb")
 
-# Retain only the configured number of newest versions of each package
+# Retain only the newest revision of the newest upstream versions of each package
 prune-repository:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -184,9 +199,16 @@ prune-repository:
             order=("${order[@]:0:insert_at}" "$index" "${order[@]:insert_at}")
         done
 
-        for position in "${order[@]:{{ retain }}}"; do
-            printf 'Removing old %s package: %s\n' "$package" "${files[$position]}"
-            rm -- "${files[$position]}"
+        # Keep the newest revision of each of the newest upstream versions
+        declare -A kept=()
+        for index in "${order[@]}"; do
+            upstream=${versions[$index]%-*}
+            if [ -z "${kept[$upstream]+x}" ] && [ ${#kept[@]} -lt {{ retain }} ]; then
+                kept[$upstream]=1
+            else
+                printf 'Removing old %s package: %s\n' "$package" "${files[$index]}"
+                rm -- "${files[$index]}"
+            fi
         done
     done
 
