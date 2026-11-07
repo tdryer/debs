@@ -31,3 +31,10 @@ Debian revision:
 
 Pruning keeps the newest revision of the three newest upstream versions of
 each package.
+
+## Packaging
+
+Each package has a `build-<packagename>` recipe in the `justfile`, which finds
+its newest upstream version, and a hand-written `debian/` directory in
+`packages/<packagename>/`. `AGENTS.md` is a guide for AI agents doing
+packaging work.
