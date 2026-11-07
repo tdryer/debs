@@ -143,8 +143,8 @@ build-fzf: (_build "fzf" `gh release list --repo junegunn/fzf --exclude-drafts -
 # Build typos Debian package
 build-typos: (_build "typos" `gh release list --repo crate-ci/typos --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
-# Build ghostty Debian package
-build-ghostty: (_build "ghostty" `gh release list --repo mkasberg/ghostty-ubuntu --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | gsub("-0-ppa[0-9]*$"; "")'`)
+# Build ghostty Debian package, versioned <ghostty version>+ppa<ppa revision>
+build-ghostty: (_build "ghostty" `gh release list --repo mkasberg/ghostty-ubuntu --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | sub("-0-ppa(?<ppa>[0-9]+)$"; "+ppa\(.ppa)")'`)
 
 # Build fence Debian package
 build-fence: (_build "fence" `gh release list --repo fencesandbox/fence --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
