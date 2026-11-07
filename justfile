@@ -212,18 +212,6 @@ prune-repository:
         done
     done
 
-# Remove build artifacts
-clean:
-    rm -f {{ pkg_dir }}/*.deb {{ pkg_dir }}/*.buildinfo {{ pkg_dir }}/*.changes
-    for pkg in {{ pkg_dir }}/*/debian/rules; do \
-        pkg=$(basename ${pkg%%/debian/rules}); \
-        rm -rf {{ pkg_dir }}/$pkg/debian/.debhelper/ {{ pkg_dir }}/$pkg/debian/debhelper-build-stamp \
-               {{ pkg_dir }}/$pkg/debian/files {{ pkg_dir }}/$pkg/debian/*.substvars \
-               {{ pkg_dir }}/$pkg/debian/$pkg/ {{ pkg_dir }}/$pkg/debian/changelog \
-               {{ pkg_dir }}/$pkg/debian/*.debhelper {{ pkg_dir }}/$pkg/*.deb; \
-    done
-    rm -rf {{ pkg_dir }}/*/source/ {{ pkg_dir }}/*/*.tar.gz
-
 # Run setup playbook
 playbook:
     ansible-playbook --ask-become-pass playbook.yaml
