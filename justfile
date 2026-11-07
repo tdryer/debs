@@ -137,6 +137,9 @@ build-fence: (_build "fence" `gh release list --repo fencesandbox/fence --exclud
 # Build iron-proxy Debian package
 build-iron-proxy: (_build "iron-proxy" `gh release list --repo paradigmxyz/iron-proxy --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
+# Build tuicr Debian package
+build-tuicr: (_build "tuicr" `gh release list --repo agavra/tuicr --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
+
 # Retain only the newest revision of the newest upstream versions of each package
 prune-repository:
     #!/usr/bin/env bash

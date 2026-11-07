@@ -1,0 +1,14 @@
+Source: tuicr
+Section: misc
+Maintainer: Local Builder <builder@localhost>
+Build-Depends: debhelper-compat (= 13), curl
+Homepage: https://github.com/agavra/tuicr
+
+Package: tuicr
+Architecture: amd64
+Description: Code review TUI with vim keybindings.
+ tuicr shows a diff of uncommitted changes, a commit range or a pull
+ request in the terminal, and lets you add comments at the line, range,
+ file and review level. Reviews can be exported to forges like GitHub
+ and GitLab, copied to the clipboard as markdown or printed to stdout.
+ It works with git, jj and mercurial.
