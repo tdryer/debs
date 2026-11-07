@@ -27,7 +27,6 @@ build:
         kitty-gtk
         mdserve
         neovim
-        nono-cli
         typos
         uv
     )
@@ -96,25 +95,6 @@ _build pkg version source="upstream release binaries":
     dpkg-deb --contents "$tmp" >/dev/null
     mv -- "$tmp" "{{ output_dir }}/$deb"
 
-# Generic recipe to download a pre-built upstream deb as-is
-_download_deb pkg version url_template:
-    #!/usr/bin/env bash
-    set -eu
-    url="{{ url_template }}"
-    url=$(sed "s/{{ "{{" }}version{{ "}}" }}/{{ version }}/g" <<< "$url")
-    deb="${url##*/}"
-    if [ "{{ force }}" != "true" ] && [ -f {{ output_dir }}/"$deb" ]; then
-        echo "{{ pkg }} {{ version }} already built, skipping."
-        exit 0
-    fi
-    mkdir -p "{{ output_dir }}"
-    tmp=$(mktemp "{{ output_dir }}/.$deb.XXXXXX")
-    trap 'rm -f "$tmp"' EXIT
-    curl --fail --show-error -sL -o "$tmp" "$url"
-    dpkg-deb --contents "$tmp" >/dev/null
-    chmod 0644 "$tmp"
-    mv -- "$tmp" "{{ output_dir }}/$deb"
-
 # Build uv Debian package
 build-uv: (_build "uv" `gh release list --repo astral-sh/uv --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName'`)
 
@@ -166,9 +146,6 @@ build-fence: (_build "fence" `gh release list --repo fencesandbox/fence --exclud
 
 # Build iron-proxy Debian package
 build-iron-proxy: (_build "iron-proxy" `gh release list --repo paradigmxyz/iron-proxy --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
-
-# Build nono-cli Debian package
-build-nono-cli: (_download_deb "nono-cli" `gh release list --repo nolabs-ai/nono --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'` "https://github.com/nolabs-ai/nono/releases/download/v{{version}}/nono-cli_{{version}}_amd64.deb")
 
 # Retain only the newest revision of the newest upstream versions of each package
 prune-repository:
