@@ -7,23 +7,38 @@ retain := "3"
 default:
     just --list
 
-# Build all Debian packages
-build: \
-    build-codex \
-    build-copilot \
-    build-diff2html \
-    build-fence \
-    build-fzf \
-    build-ghostty \
-    build-iron-proxy \
-    build-just \
-    build-kitty \
-    build-kitty-gtk \
-    build-mdserve \
-    build-neovim \
-    build-nono-cli \
-    build-typos \
-    build-uv
+# Build all Debian packages, continuing past failures
+build:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    # Stop on Ctrl-C or SIGTERM instead of treating them as a failed package
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    packages=(
+        codex
+        copilot
+        diff2html
+        fence
+        fzf
+        ghostty
+        iron-proxy
+        just
+        kitty
+        kitty-gtk
+        mdserve
+        neovim
+        nono-cli
+        typos
+        uv
+    )
+    failed=()
+    for package in "${packages[@]}"; do
+        just output_dir="{{ output_dir }}" force="{{ force }}" "build-$package" || failed+=("$package")
+    done
+    if [ ${#failed[@]} -gt 0 ]; then
+        printf 'Failed to build: %s\n' "${failed[*]}" >&2
+        exit 1
+    fi
 
 # Build and install one or more Debian packages
 install +packages:
