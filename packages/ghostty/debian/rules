@@ -21,6 +21,9 @@ override_dh_auto_install:
 	mkdir -p debian/ghostty
 	cp -r source/usr debian/ghostty/
 
+override_dh_gencontrol:
+	dh_gencontrol -- -Vupstream:Depends="$$(dpkg-deb -f $(GHOSTTY_DEB) Depends)"
+
 override_dh_auto_clean:
 	rm -rf $(GHOSTTY_DEB) source
 

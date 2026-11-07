@@ -6,6 +6,7 @@ Homepage: https://github.com/mkasberg/ghostty-ubuntu
 
 Package: ghostty
 Architecture: amd64
+Depends: ${misc:Depends}, ${upstream:Depends}
 Description: A fast, feature-rich, and cross-platform terminal emulator.
  Ghostty is a fast, feature-rich, and cross-platform terminal emulator that
  uses platform-native UI and GPU acceleration. It is developed by Mitchell
