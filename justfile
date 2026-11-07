@@ -21,9 +21,9 @@ build: \
     build-kitty-gtk \
     build-mdserve \
     build-neovim \
+    build-nono-cli \
     build-typos \
-    build-uv \
-    build-nono-cli
+    build-uv
 
 # Build and install one or more Debian packages
 install +packages:
