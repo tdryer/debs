@@ -140,6 +140,9 @@ build-iron-proxy: (_build "iron-proxy" `gh release list --repo paradigmxyz/iron-
 # Build tuicr Debian package
 build-tuicr: (_build "tuicr" `gh release list --repo agavra/tuicr --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
+# Build difit-go Debian package
+build-difit-go: (_build "difit-go" `gh release list --repo tdryer/difit-go --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
+
 # Retain only the newest revision of the newest upstream versions of each package
 prune-repository:
     #!/usr/bin/env bash

@@ -1,0 +1,16 @@
+Source: difit-go
+Section: misc
+Maintainer: Local Builder <builder@localhost>
+Build-Depends: debhelper-compat (= 13), curl
+Homepage: https://github.com/tdryer/difit-go
+
+Package: difit-go
+Architecture: amd64
+Depends: ${misc:Depends}, git
+Suggests: gh
+Description: Git diff viewer with a GitHub-like interface in the browser.
+ difit serves a GitHub-like "Files changed" view of a commit, a range of
+ commits, uncommitted changes, a GitHub pull request or a unified diff from
+ stdin, and opens it in the browser. Review comments added in the browser
+ are printed to the terminal when the tab is closed. This is a Go port of
+ difit, shipped as a single binary with the web UI embedded.
