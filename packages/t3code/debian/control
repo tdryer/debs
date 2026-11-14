@@ -1,0 +1,13 @@
+Source: t3code
+Section: devel
+Maintainer: Local Builder <builder@localhost>
+Build-Depends: debhelper-compat (= 13), curl, dh-apparmor
+Homepage: https://github.com/pingdotgg/t3code
+
+Package: t3code
+Architecture: amd64
+Depends: ${misc:Depends}, ${upstream:Depends}
+Recommends: ${upstream:Recommends}
+Description: Desktop interface for coding agents.
+ T3 Code provides a desktop interface for coding agents, including reviewing
+ code changes, running commands, and managing agent sessions in projects.

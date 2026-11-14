@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "remove" ]; then
+    update-alternatives --remove t3code /usr/lib/t3code/t3code
+fi
+
+#DEBHELPER#

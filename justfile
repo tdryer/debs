@@ -119,6 +119,9 @@ build-codex: (_build "codex" `gh release list --repo openai/codex --exclude-draf
 # Build copilot Debian package
 build-copilot: (_build "copilot" `gh release list --repo github/copilot-cli --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
+# Build T3 Code Debian package
+build-t3code: (_build "t3code" `gh release list --repo pingdotgg/t3code --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
+
 # Build diff2html Debian package
 build-diff2html: (_build "diff2html" `gh release list --repo tdryer/diff2html-rs --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName'`)
 

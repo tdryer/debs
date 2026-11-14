@@ -1,0 +1,9 @@
+# From pingdotgg/t3code v0.1.10, apps/server/src/preview/PreviewBrowserHost.ts.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile t3-chrome-headless-shell /**/tools/chrome-headless-shell/*/*/chrome-headless-shell flags=(unconfined) {
+  userns,
+
+  include if exists <local/t3-chrome-headless-shell>
+}

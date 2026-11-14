@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    update-alternatives --install /usr/bin/t3code t3code /usr/lib/t3code/t3code 100
+    # Replace the direct-binary alternative used by earlier packages.
+    update-alternatives --remove t3code '/opt/T3 Code (Beta)/t3code'
+
+    if [ -L /proc/self/ns/user ] && unshare --user true; then
+        chmod 0755 '/opt/T3 Code (Beta)/chrome-sandbox'
+    else
+        chmod 4755 '/opt/T3 Code (Beta)/chrome-sandbox'
+    fi
+fi
+
+#DEBHELPER#

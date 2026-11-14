@@ -1,0 +1,6 @@
+#!/bin/sh
+# Disable product telemetry, diagnostics export, and desktop auto-updates.
+export T3CODE_TELEMETRY_ENABLED=false
+export T3CODE_OTEL_SDK_DISABLED=true
+export T3CODE_DISABLE_AUTO_UPDATE=true
+exec '/opt/T3 Code (Beta)/t3code' "$@"
