@@ -1,0 +1,14 @@
+Source: pi-coding-agent
+Section: devel
+Maintainer: Local Builder <builder@localhost>
+Build-Depends: debhelper-compat (= 13), curl
+Homepage: https://github.com/earendil-works/pi
+
+Package: pi-coding-agent
+Architecture: amd64
+Depends: ${misc:Depends}, libc6 (>= 2.17), libxcb1
+Recommends: git
+Conflicts: pi
+Description: Terminal-based coding agent
+ Pi is an interactive coding agent with support for multiple model providers.
+ It can read and edit files, run commands, and be customized with extensions.

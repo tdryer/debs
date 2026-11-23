@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+
+PKG_VERSION := $(or $(PKG_VERSION),$(error PKG_VERSION not set))
+PI_TARBALL := pi-linux-x64.tar.gz
+PI_RELEASE_URL := https://github.com/earendil-works/pi/releases/download/v$(PKG_VERSION)
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	curl --fail --show-error -sL -o $(PI_TARBALL) $(PI_RELEASE_URL)/$(PI_TARBALL)
+	curl --fail --show-error -sL -o SHA256SUMS $(PI_RELEASE_URL)/SHA256SUMS
+	awk '$$2 == "$(PI_TARBALL)"' SHA256SUMS | sha256sum --check --strict
+	mkdir -p source
+	tar xzf $(PI_TARBALL) -C source
+
+override_dh_auto_install:
+	# Pi loads themes, export templates, and native modules relative to its executable.
+	mkdir -p debian/pi-coding-agent/usr/lib
+	cp -a source/pi debian/pi-coding-agent/usr/lib/pi-coding-agent
+
+override_dh_link:
+	dh_link usr/lib/pi-coding-agent/pi usr/bin/pi
+
+override_dh_auto_clean:
+	rm -rf $(PI_TARBALL) SHA256SUMS source
+
+override_dh_dwz:
+	# Skip DWARF optimization for pre-built binaries
+
+override_dh_strip:
+	# Skip stripping pre-built binaries
+
+override_dh_shlibdeps:
+	# Runtime dependencies for the bundled binaries are declared in debian/control

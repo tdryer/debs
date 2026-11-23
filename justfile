@@ -122,6 +122,9 @@ build-copilot: (_build "copilot" `gh release list --repo github/copilot-cli --ex
 # Build T3 Code Debian package
 build-t3code: (_build "t3code" `gh release list --repo pingdotgg/t3code --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
 
+# Build Pi coding agent Debian package
+build-pi-coding-agent: (_build "pi-coding-agent" `gh release list --repo earendil-works/pi --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName | ltrimstr("v")'`)
+
 # Build diff2html Debian package
 build-diff2html: (_build "diff2html" `gh release list --repo tdryer/diff2html-rs --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName'`)
 
