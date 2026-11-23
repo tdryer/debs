@@ -6,7 +6,7 @@ Homepage: https://github.com/earendil-works/pi
 
 Package: pi-coding-agent
 Architecture: amd64
-Depends: ${misc:Depends}, libc6 (>= 2.17), libxcb1
+Depends: ${misc:Depends}, fd-find, libc6 (>= 2.17), libxcb1, ripgrep
 Recommends: git
 Conflicts: pi
 Description: Terminal-based coding agent
