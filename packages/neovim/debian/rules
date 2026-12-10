@@ -19,7 +19,7 @@ override_dh_auto_install:
 	cp -r source/lib/nvim debian/neovim/usr/lib/nvim
 	cp -r source/share/nvim debian/neovim/usr/share/nvim
 	install -D -m 644 source/share/icons/hicolor/128x128/apps/nvim.png debian/neovim/usr/share/icons/hicolor/128x128/apps/nvim.png
-	install -D -m 644 source/share/applications/nvim.desktop debian/neovim/usr/share/applications/nvim.desktop
+	install -D -m 644 -t debian/neovim/usr/share/applications source/share/applications/*.desktop
 
 override_dh_auto_clean:
 	rm -rf $(NVIM_TARBALL) source
