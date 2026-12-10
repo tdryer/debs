@@ -65,6 +65,8 @@ Things that are easy to get wrong:
 
 ## Changing packages
 
+- For commits specific to one package, prefix the subject with the Debian
+  package name: `<package>: <summary>` (for example, `neovim: Fix launcher install`).
 - Any change to a file in `packages/<name>/` rebuilds that package with the
   next Debian revision, so avoid needless churn, like reformatting every
   package.
